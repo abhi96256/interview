@@ -949,8 +949,9 @@ function fillSettingsForm() {
 
   const keyState = $('#keyState');
   if (state.server.needsKey) {
-    keyState.textContent = state.server.hasKey ? 'key saved' : 'no key';
-    keyState.className = 'key-state' + (state.server.hasKey ? ' ok' : '');
+    const count = Number(state.server.keyCount) || (state.server.hasKey ? 1 : 0);
+    keyState.textContent = count > 1 ? `${count} keys saved` : count === 1 ? 'key saved' : 'no key';
+    keyState.className = 'key-state' + (count > 0 ? ' ok' : '');
   } else {
     keyState.textContent = 'not needed';
     keyState.className = 'key-state ok';

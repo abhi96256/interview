@@ -6,7 +6,7 @@
   "main": "electron-main.js",
   "scripts": {
     "start": "node server.js",
-    "desktop": "electron ."
+    "desktop": "set ELECTRON_RUN_AS_NODE=&& electron ."
   },
   "engines": {
     "node": ">=18"
