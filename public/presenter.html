@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answer — Interview Copilot</title>
+<link rel="stylesheet" href="/presenter.css">
+</head>
+<body>
+
+<div class="controls" id="controls">
+  <button data-font="-2" title="Smaller">A−</button>
+  <button data-font="2" title="Bigger">A+</button>
+  <button id="btnTop" title="Top">↑</button>
+  <button id="btnClose" title="Close">✕</button>
+</div>
+
+<main class="stage" id="stage">
+  <div class="q" id="q">Interview Copilot</div>
+  <div class="a" id="a">
+    <span class="idle">Answer window ready — ask a question from the control panel.</span>
+  </div>
+</main>
+
+<footer class="foot">
+  <span id="meta">waiting…</span>
+  <span class="live"><i id="dot"></i><span id="liveText">standby</span></span>
+</footer>
+
+<script src="/md.js"></script>
+<script src="/presenter.js"></script>
+</body>
+</html>

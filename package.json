@@ -1,0 +1,17 @@
+{
+  "name": "interview-copilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local interview assistant: listens to the interviewer, drafts a spoken answer with AI, and shows a clean presenter window for Meet/Teams sharing.",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "node server.js",
+    "desktop": "electron ."
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}

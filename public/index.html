@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Copilot</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <rect x="9" y="3" width="6" height="11" rx="3"/>
+        <path d="M5.5 11a6.5 6.5 0 0 0 13 0"/>
+        <path d="M12 17.5V21"/>
+      </svg>
+    </span>
+    <span class="brand-text">Interview <b>Copilot</b></span>
+  </div>
+  <div class="top-right">
+    <span id="statusPill" class="pill idle">Idle</span>
+    <span id="providerChip" class="chip">loading…</span>
+    <button id="btnPresent" class="btn ghost">Present window</button>
+    <button id="btnSettings" class="btn ghost">Settings</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- LEFT RAIL -->
+  <aside class="rail">
+
+    <section class="card listen-card">
+      <div class="card-head">
+        <h2>Live questions</h2>
+        <span class="live-tag">mic</span>
+      </div>
+      <p class="hint" id="micHint">Allow mic permission — the interviewer’s question will appear here live.</p>
+
+      <div class="caption" id="liveCaption" aria-live="polite">
+        <span class="muted">Waiting for the question…</span>
+      </div>
+
+      <button id="btnMic" class="btn mic block">Start listening</button>
+      <div class="keycap-row"><kbd>M</kbd><span>se mic on / off</span></div>
+    </section>
+
+    <section class="card ask-card">
+      <textarea id="manualQ" rows="2" placeholder="Or type / paste the question  (Ctrl + Enter)"></textarea>
+      <div class="manual-actions">
+        <button id="btnAsk" class="btn primary">Ask</button>
+        <button id="btnAskNow" class="btn ghost">Ask what I heard</button>
+      </div>
+    </section>
+
+    <section class="card history-card">
+      <div class="card-head tight">
+        <h3 class="section-label">History</h3>
+        <button id="btnClear" class="link">clear</button>
+      </div>
+      <ul id="history" class="history"></ul>
+    </section>
+
+  </aside>
+
+  <!-- RIGHT: ANSWER -->
+  <section class="card answer">
+    <header class="answer-head">
+      <div class="answer-q">
+        <div class="q-label">Question</div>
+        <div id="curQuestion" class="q-text">—</div>
+      </div>
+      <div class="answer-actions">
+        <button id="btnCopy" class="btn ghost small">Copy</button>
+        <button id="btnRegen" class="btn ghost small">Regenerate</button>
+        <button id="btnStop" class="btn ghost small danger hidden">Stop</button>
+      </div>
+    </header>
+
+    <div id="curMeta" class="meta"></div>
+
+    <div id="curAnswer" class="answer-body" aria-live="polite">
+      <div class="empty">
+        <div class="empty-orb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path d="M5.5 11a6.5 6.5 0 0 0 13 0"/>
+            <path d="M12 17.5V21"/>
+          </svg>
+        </div>
+        <h3>Ready when you are</h3>
+        <p>Turn the mic on or type a question. The answer streams here word by word — ready to speak.</p>
+        <div class="empty-grid">
+          <div class="empty-tip"><kbd>M</kbd><span>Mic on / off</span></div>
+          <div class="empty-tip"><kbd>Ctrl</kbd><kbd>Enter</kbd><span>Send question</span></div>
+          <div class="empty-tip"><b>Present</b><span>Interviewer screen</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="curTakeaway" class="takeaway hidden" aria-live="polite">
+      <span class="takeaway-label" id="takeawayLabel">One-line difference</span>
+      <p class="takeaway-text" id="takeawayText"></p>
+    </div>
+  </section>
+
+</main>
+
+<!-- SETTINGS -->
+<dialog id="settingsDialog" class="dialog">
+  <form method="dialog" id="settingsForm">
+    <div class="dialog-head">
+      <h2>Settings</h2>
+      <button type="button" id="btnCloseSettings" class="btn ghost small">Close</button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="field">
+        <label for="fProvider">AI provider</label>
+        <select id="fProvider"></select>
+        <small id="fProviderHint">Groq’s free tier is the fastest. Ollama runs locally and is free.</small>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="fModel">Model</label>
+          <div class="key-row">
+            <input id="fModel" type="text" spellcheck="false" autocomplete="off" list="modelList" placeholder="llama-3.3-70b-versatile">
+            <button type="button" id="btnLoadModels" class="btn ghost small" title="Provider se available models laao">Load</button>
+          </div>
+          <datalist id="modelList"></datalist>
+          <small>Cannot remember the model name? Click <b>Load</b> and pick from the list.</small>
+        </div>
+        <div class="field">
+          <label for="fBaseUrl">Base URL</label>
+          <input id="fBaseUrl" type="text" spellcheck="false" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fApiKey">
+          API key
+          <span id="keyState" class="key-state"></span>
+        </label>
+        <div class="key-row">
+          <input id="fApiKey" type="password" spellcheck="false" autocomplete="off" placeholder="sk-…">
+          <button type="button" id="btnRevealKey" class="btn ghost small">show</button>
+        </div>
+        <small>The key is stored only on this computer, in <code>config.json</code> — never in the browser.</small>
+        <button type="button" id="btnRemoveKey" class="link tiny">Remove saved key</button>
+      </div>
+
+      <div class="field">
+        <label for="fProfile">Your profile / resume (the AI personalizes answers from this)</label>
+        <textarea id="fProfile" rows="8" placeholder="Your resume, projects, achievements, current role, tech stack — the more specific, the better the answer. You can paste the job description too."></textarea>
+        <small>This stays in your browser only; it is sent to the AI as context with each request.</small>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="fVoiceLang">Voice language (mic)</label>
+          <select id="fVoiceLang">
+            <option value="en-IN">English (India) — best for Indian accents</option>
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="hi-IN">Hindi (India)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fAnswerLang">Answer language</label>
+          <select id="fAnswerLang">
+            <option value="english">English (default)</option>
+            <option value="hinglish">Hinglish — opt-in only</option>
+            <option value="hindi">Hindi — opt-in only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fAnswerLength">Answer length</label>
+        <select id="fAnswerLength">
+          <option value="short">Short — 2-3 sentences</option>
+          <option value="medium">Medium — 3-4 bullets, ~150 words</option>
+          <option value="long">Detailed — structured answer, ~250-300 words</option>
+        </select>
+        <small><b>Detailed</b> works best in interviews — you get a full answer to speak.</small>
+      </div>
+
+      <div class="field">
+        <label class="check" for="fAutoFix">
+          <input type="checkbox" id="fAutoFix" checked>
+          <span>Auto-fix misheard technical words</span>
+        </label>
+        <small>If the mic mishears a word (like "pulse" instead of "purpose", or "my sequel" instead of "MySQL"), the AI converts it to the right technical term — Python, React, Node.js, MongoDB, Kubernetes, DSA terms. Turn it off to use exactly what was heard.</small>
+      </div>
+    </div>
+
+    <div class="dialog-foot">
+      <button type="button" id="btnSaveSettings" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toasts" class="toasts"></div>
+
+<script src="/md.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
